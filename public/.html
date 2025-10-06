@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BizWave Network - [User's Page]</title>
+    <link rel="stylesheet" href="style.css"> <style>
+        /* Essential Inline CSS for structure and immediate testing.
+           Move these to style.css as you develop! */
+        body { margin: 0; font-family: Arial, sans-serif; background-color: #f0f2f5; }
+        .page-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh; /* Full viewport height */
+            padding-bottom: 60px; /* Space for fixed bottom nav */
+        }
+
+        /* Top Header */
+        .header {
+            background-color: #fff;
+            padding: 15px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100; /* Ensure it stays above content if needed */
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px; /* Space between back button and profile */
+        }
+        .back-button {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            /* Using a placeholder. For a real icon, consider an SVG or Font Awesome. */
+        }
+        .profile-section {
+            display: flex;
+            align-items: center;
+        }
+        .profile-pic {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #ddd;
+            margin-right: 10px;
+            object-fit: cover;
+            border: 2px solid #007bff; /* Small highlight */
+        }
+        .page-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+        .notification-area {
+            position: relative;
+        }
+        .notification-icon {
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            /* Shaking Bell Animation */
+            animation: bell-shake 1.5s infinite ease-in-out;
+            transform-origin: top center;
+        }
+        @keyframes bell-shake {
+            0% { transform: rotate(0deg); }
+            10% { transform: rotate(15deg); }
+            20% { transform: rotate(-15deg); }
+            30% { transform: rotate(15deg); }
+            40% { transform: rotate(-15deg); }
+            50% { transform: rotate(0deg); }
+            100% { transform: rotate(0deg); }
+        }
+        .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: red;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: bold;
+            display: none; /* Hidden by default, shown via JS when count > 0 */
+            z-index: 101; /* Above bell */
+        }
+        .notification-panel {
+            display: none; /* Hidden by default, shown with JavaScript */
+            position: absolute;
+            top: 50px; /* Adjust based on header height */
+            right: 0;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            width: 300px;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 1000; /* Ensure it's on top */
+        }
+        .notification-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9em;
+            color: #444;
+        }
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        .notification-panel h4 {
+            margin: 0;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            background-color: #f9f9f9;
+        }
+
+        /* Search Bar Section */
+        .search-bar-container {
+            background-color: #fff;
+            padding: 10px 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 10px;
+        }
+        .search-input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 1em;
+            box-sizing: border-box; /* Include padding in element's total width and height */
+        }
+
+
+        /* Main Content Area */
+        .main-content {
+            flex-grow: 1; /* Takes up remaining vertical space */
+            padding: 20px;
+            max-width: 900px; /* Max width for readability on larger screens */
+            margin: 20px auto 0; /* Top margin, centered */
+            background-color: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+        .content-filter-nav {
+            display: flex;
+            justify-content: space-around; /* Distributes buttons evenly */
+            gap: 10px;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .filter-button {
+            flex: 1; /* Make buttons expand to fill space */
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            background-color: #f9f9f9;
+            cursor: pointer;
+            font-size: 1em;
+            color: #555;
+            transition: all 0.3s ease;
+        }
+        .filter-button:hover {
+            background-color: #e0e0e0;
+        }
+        .filter-button.active {
+            background-color: #007bff; /* BizWave primary color */
+            color: white;
+            border-color: #007bff;
+        }
+        .post-feed {
+            /* This section will be populated dynamically with user content */
+            display: grid; /* Use grid for flexible content display */
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Responsive columns */
+            gap: 20px;
+        }
+        .content-item {
+            background-color: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            padding: 15px;
+        }
+        .content-item h3 { margin-top: 0; font-size: 1.1em; color: #333;}
+        .content-item p { font-size: 0.9em; color: #666; }
+        .content-item img, .content-item video {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .content-item small { display: block; text-align: right; color: #999; font-size: 0.8em; margin-top: 10px; }
+
+
+        /* Fixed Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #fff;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            z-index: 999; /* Ensure it stays on top */
+            border-top: 1px solid #eee;
+        }
+        .nav-button {
+            flex: 1; /* Distributes space evenly */
+            text-align: center;
+            padding: 5px;
+            color: #555;
+            text-decoration: none;
+            font-size: 0.8em;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.3s ease;
+        }
+        .nav-button img {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+        }
+        .nav-button.active {
+            color: #007bff; /* Active button color */
+            font-weight: bold;
+        }
+        .nav-button:hover {
+            color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <header class="header">
+            <div class="header-left">
+                <img src="https://via.placeholder.com/24x24?text=Back" alt="Back" class="back-button" id="backButton">
+                
+                <div class="profile-section">
+                    <img src="https://via.placeholder.com/50/FFD700/FFFFFF?text=PP" alt="Profile Picture" class="profile-pic" id="userProfilePic">
+                    <span class="page-name" id="userPageName">[User's Page Name]</span>
+                </div>
+            </div>
+
+            <div class="notification-area">
+                <img src="https://www.flaticon.com/svg/v2/svg/3017/3017772.svg" alt="Notifications" class="notification-icon" id="notificationBell">
+                <span class="notification-count" id="notificationCount"></span>
+                
+                <div class="notification-panel" id="notificationPanel">
+                    <h4>Notifications</h4>
+                    <div class="notification-item">No new notifications.</div> 
+                </div>
+            </div>
+        </header>
+
+        <div class="search-bar-container">
+            <input type="text" id="searchBar" class="search-input" placeholder="Search content or #hashtags...">
+        </div>
+
+        <main class="main-content">
+            <nav class="content-filter-nav">
+                <button class="filter-button active" data-filter="all">All Content</button>
+                <button class="filter-button" data-filter="video">Videos</button>
+                <button class="filter-button" data-filter="post">Posts</button>
+                <button class="filter-button" data-filter="business_listing">Business</button>
+                <button class="filter-button" data-filter="job_post">Jobs</button>
+            </nav>
+
+            <section class="post-feed" id="userContentFeed">
+                <p>Loading content...</p>
+            </section>
+        </main>
+
+        <nav class="bottom-nav">
+            <a href="#" class="nav-button active" id="navContent">
+                <img src="https://via.placeholder.com/24x24?text=Cont" alt="Content Icon">
+                Content
+            </a>
+            <a href="mypage.html" class="nav-button" id="navMyPage">
+                <img src="https://via.placeholder.com/24x24?text=My" alt="My Page Icon">
+                My Page
+            </a>
+            <a href="follow.html" class="nav-button" id="navFollow">
+                <img src="https://via.placeholder.com/24x24?text=Foll" alt="Follow Icon">
+                Follow
+            </a>
+            <a href="chat.html" class="nav-button" id="navChat">
+                <img src="https://via.placeholder.com/24x24?text=Chat" alt="Chat Icon">
+                Chat
+            </a>
+            <a href="#" class="nav-button" id="navMore">
+                <img src="https://via.placeholder.com/24x24?text=More" alt="More Icon">
+                More
+            </a>
+        </nav>
+    </div>
+
+    <script type="module">
+        // Firebase SDK v9+ Modular Imports (these are automatically available because type="module")
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+        import { getFirestore, collection, doc, onSnapshot, query, where, orderBy, or } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+        // Note: I'm explicitly using firebase.js/10.12.2. You can check Firebase docs for the absolute latest.
+        // You would typically include getAnalytics if you plan to use it, but removing for brevity if not used immediately.
+        // import { getAnalytics, logEvent } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js';
+
+        // Your Firebase Configuration
+        const firebaseConfig = {
+          apiKey: "AIzaSyAodEQHBauD7DYtiOOqWQgqGOOyTc0Fte8",
+          authDomain: "bizwave-network.firebaseapp.com",
+          projectId: "bizwave-network",
+          storageBucket: "bizwave-network.firebasestorage.app",
+          messagingSenderId: "988685686480",
+          appId: "1:988685686480:web:5a5a438f386147ac0430d5",
+          measurementId: "G-R4WWNZZHCW" // Keep if you will use analytics, otherwise can be removed
+        };
+
+        // Initialize Firebase App
+        const app = initializeApp(firebaseConfig);
+
+        // Get service instances
+        const auth = getAuth(app); // Firebase Authentication
+        const db = getFirestore(app); // Cloud Firestore Database
+        // const analytics = getAnalytics(app); // Initialize analytics if needed
+
+        // Global variables
+        let currentUserId = null;
+        let currentFilter = 'all'; // Keep track of the active filter
+        let currentSearchTerm = ''; // Keep track of the active search term
+        let debounceTimer; // For search bar debouncing
+
+        // --- DOM Elements ---
+        const notificationBell = document.getElementById('notificationBell');
+        const notificationCount = document.getElementById('notificationCount');
+        const notificationPanel = document.getElementById('notificationPanel');
+        const userContentFeed = document.getElementById('userContentFeed');
+        const filterButtons = document.querySelectorAll('.filter-button');
+        const backButton = document.getElementById('backButton');
+        const searchBar = document.getElementById('searchBar');
+        const userPageNameElement = document.getElementById('userPageName');
+        const userProfilePicElement = document.getElementById('userProfilePic');
+
+        // --- Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Back Button Logic
+            backButton.addEventListener('click', () => {
+                window.history.back(); // Goes back to the previous page in browser history
+            });
+
+            // Notification Panel Toggle
+            notificationBell.addEventListener('click', (event) => {
+                event.stopPropagation();
+                notificationPanel.style.display = notificationPanel.style.display === 'block' ? 'none' : 'block';
+                if (notificationPanel.style.display === 'block') {
+                    // In a real app, you would fetch and display actual notifications here
+                    // And potentially mark unread notifications as read in Firestore
+                    updateNotificationCount(0); // For now, clear count visually
+                }
+            });
+
+            // Close notification panel if clicked outside
+            document.addEventListener('click', (event) => {
+                if (!notificationPanel.contains(event.target) && !notificationBell.contains(event.target)) {
+                    notificationPanel.style.display = 'none';
+                }
+            });
+
+            // Content Filter Buttons
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    currentFilter = button.dataset.filter;
+                    // Reload content based on new filter and existing search term
+                    if (currentUserId) {
+                        loadContentFeed(currentUserId, currentFilter, currentSearchTerm);
+                    } else {
+                        userContentFeed.innerHTML = '<p>Please log in to view personalized content.</p>';
+                    }
+                });
+            });
+
+            // Search Bar Input with Debouncing
+            searchBar.addEventListener('input', (event) => {
+                clearTimeout(debounceTimer); // Clear previous timer
+                debounceTimer = setTimeout(() => {
+                    currentSearchTerm = event.target.value.toLowerCase().trim();
+                    if (currentUserId) {
+                        loadContentFeed(currentUserId, currentFilter, currentSearchTerm);
+                    } else {
+                        userContentFeed.innerHTML = '<p>Please log in to perform searches.</p>';
+                    }
+                }, 500); // Wait 500ms after user stops typing
+            });
+
+            // Set the 'Content' button as active by default
+            document.getElementById('navContent').classList.add('active');
+        });
+
+
+        // --- Firebase Authentication State Listener ---
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            // User is signed in
+            currentUserId = user.uid;
+            console.log("User signed in with UID:", currentUserId);
+
+            // Load user's profile and content immediately
+            loadUserProfile(currentUserId);
+            loadContentFeed(currentUserId, currentFilter, currentSearchTerm); // Pass search term for initial load too
+
+            // Listen for real-time notifications for the signed-in user
+            setupNotificationListener(currentUserId);
+
+          } else {
+            // User is signed out
+            currentUserId = null;
+            console.log("No user is signed in. Redirecting or showing generic content.");
+            userPageNameElement.textContent = 'Please Log In';
+            userProfilePicElement.src = 'https://via.placeholder.com/50/CCC/FFFFFF?text=Guest'; // Generic guest icon
+            userContentFeed.innerHTML = '<p>Please log in to view personalized content.</p>';
+            // Optionally redirect to login page if required
+            // window.location.href = 'login.html';
+          }
+        });
+
+
+        // --- Firebase Data Loading Functions ---
+
+        /**
+         * Loads user's page profile and listens for real-time updates.
+         * @param {string} userId - The UID of the page owner.
+         */
+        async function loadUserProfile(userId) {
+            const userPageDocRef = doc(db, 'pages', userId); // Assumes 'pages' collection stores user page data
+
+            onSnapshot(userPageDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const userData = docSnap.data();
+                    userPageNameElement.textContent = userData.pageName || 'My BizWave Page';
+                    userProfilePicElement.src = userData.profilePicUrl || 'https://via.placeholder.com/50/FFD700/FFFFFF?text=PP';
+                } else {
+                    console.log("No page document found for this user. Suggest creating on mypage.html");
+                    userPageNameElement.textContent = 'Create Your Page';
+                    userProfilePicElement.src = 'https://via.placeholder.com/50/DDD/FFFFFF?text=New'; // Icon for new page
+                    userContentFeed.innerHTML = '<p>Your page is not set up. Go to "My Page" to create it!</p>';
+                }
+            }, (error) => {
+                console.error("Error fetching user profile:", error);
+                userPageNameElement.textContent = 'Error Loading Page';
+                userProfilePicElement.src = 'https://via.placeholder.com/50/FF0000/FFFFFF?text=Error';
+            });
+        }
+
+        /**
+         * Sets up a real-time listener for user notifications.
+         * @param {string} userId - The UID of the user to listen for notifications.
+         */
+        function setupNotificationListener(userId) {
+            const notificationsQuery = query(
+                collection(db, 'notifications'),
+                where('userId', '==', userId),
+                where('read', '==', false), // Only count unread
+                orderBy('createdAt', 'desc')
+            );
+
+            onSnapshot(notificationsQuery, (snapshot) => {
+                let unreadCount = 0;
+                let notificationsHtml = '<h4>Notifications</h4>';
+                if (snapshot.empty) {
+                    notificationsHtml += '<div class="notification-item">No new notifications.</div>';
+                } else {
+                    snapshot.forEach(doc => {
+                        unreadCount++;
+                        const notif = doc.data();
+                        notificationsHtml += `<div class="notification-item">${notif.message}</div>`;
+                    });
+                }
+                document.getElementById('notificationPanel').innerHTML = notificationsHtml;
+                updateNotificationCount(unreadCount);
+            }, (error) => {
+                console.error("Error fetching notifications:", error);
+                document.getElementById('notificationPanel').innerHTML = '<h4>Notifications</h4><div class="notification-item">Error loading notifications.</div>';
+            });
+        }
+
+        /**
+         * Updates the visual notification count.
+         * @param {number} count - The number of unread notifications.
+         */
+        function updateNotificationCount(count) {
+            if (count > 0) {
+                notificationCount.textContent = count;
+                notificationCount.style.display = 'block';
+                // Add a class for visual effect (e.g., glowing/shaking) if desired
+                notificationBell.classList.add('has-notifications'); // Add a class for CSS styling
+            } else {
+                notificationCount.style.display = 'none';
+                notificationBell.classList.remove('has-notifications');
+            }
+        }
+
+        /**
+         * Loads and displays content dynamically from Firestore based on filter and search term.
+         * @param {string} userId - The UID of the page owner whose content to display.
+         * @param {string} filter - The content type filter ('all', 'video', 'post', 'business_listing', 'job_post').
+         * @param {string} searchTerm - The search term or hashtag.
+         */
+        async function loadContentFeed(userId, filter = 'all', searchTerm = '') {
+            userContentFeed.innerHTML = '<p>Loading content...</p>'; // Show loading state
+
+            let contentCollectionRef = collection(db, 'content_posts');
+            let q; // Query object
+
+            // Build the base query for the user's page content
+            q = query(contentCollectionRef, where('pageId', '==', userId), orderBy('createdAt', 'desc'));
+
+            // Apply filter if not 'all'
+            if (filter !== 'all') {
+                q = query(q, where('type', '==', filter));
+            }
+
+            // Apply search term if present
+            if (searchTerm) {
+                const lowerSearchTerm = searchTerm.toLowerCase();
+                // For simple prefix matching on title/description or exact hashtag match
+                // Note: Firestore's capabilities for full-text search are limited.
+                // For robust full-text search, consider integrating Algolia or ElasticSearch.
+                // Here, we combine title/description search with hashtag search.
+                q = query(q,
+                    or( // Use 'or' for multiple conditions
+                        // Check if title or description starts with search term
+                        // Requires 'titleLowerCase' and 'descriptionLowerCase' fields in Firestore
+                        where('titleLowerCase', '>=', lowerSearchTerm),
+                        where('titleLowerCase', '<=', lowerSearchTerm + '\uf8ff'),
+                        where('descriptionLowerCase', '>=', lowerSearchTerm),
+                        where('descriptionLowerCase', '<=', lowerSearchTerm + '\uf8ff'),
+                        // Check if hashtags array contains the search term
+                        where('hashtags', 'array-contains', lowerSearchTerm)
+                    )
+                );
+                // IMPORTANT: For 'titleLowerCase' and 'descriptionLowerCase' to work,
+                // you MUST save a lowercase version of your title and description fields in Firestore
+                // when creating/updating content posts.
+                // For 'hashtags', ensure it's an array field in Firestore containing lowercase strings.
+            }
+
+            onSnapshot(q, (snapshot) => {
+                let htmlContent = '';
+                if (snapshot.empty) {
+                    htmlContent = '<p>No content found for this filter/search yet. Start posting!</p>';
+                } else {
+                    snapshot.forEach(docSnap => {
+                        const post = docSnap.data();
+                        const postDate = post.createdAt ? new Date(post.createdAt.toDate()).toLocaleString() : 'N/A';
+
+                        if (post.type === 'video' && post.contentUrl) {
+                            htmlContent += `
+                                <div class="content-item" data-post-id="${docSnap.id}">
+                                    <h3>${post.title || 'Video Post'}</h3>
+                                    <video controls src="${post.contentUrl}" poster="${post.thumbnailUrl || ''}" style="max-width: 100%; height: auto;"></video>
+                                    <p>${post.description || ''}</p>
+                                    <small>Posted ${postDate}</small>
+                                    <div class="video-stats">
+                                        <span>❤️ ${post.likesCount || 0}</span>
+                                        <span>👁️ ${post.viewsCount || 0}</span>
+                                    </div>
+                                </div>
+                            `;
+                        } else if (post.type === 'post' && post.description) { // General text/image post
+                            htmlContent += `
+                                <div class="content-item" data-post-id="${docSnap.id}">
+                                    <h3>${post.title || 'Text Post'}</h3>
+                                    <p>${post.description}</p>
+                                    ${post.contentUrl ? `<img src="${post.contentUrl}" alt="Post Image" style="max-width: 100%; height: auto;">` : ''}
+                                    <small>Posted ${postDate}</small>
+                                </div>
+                            `;
+                        } else if (post.type === 'business_listing' && post.businessName) {
+                             htmlContent += `
+                                <div class="content-item" data-post-id="${docSnap.id}">
+                                    <h3>${post.businessName}</h3>
+                                    <p>${post.description || ''}</p>
+                                    ${post.contentUrl ? `<img src="${post.contentUrl}" alt="Business Image" style="max-width: 100%; height: auto;">` : ''}
+                                    <small>Listed ${postDate}</small>
+                                </div>
+                            `;
+                        } else if (post.type === 'job_post' && post.jobTitle) {
+                             htmlContent += `
+                                <div class="content-item" data-post-id="${docSnap.id}">
+                                    <h3>${post.jobTitle} - ${post.companyName || ''}</h3>
+                                    <p>${post.description || ''}</p>
+                                    <small>Posted ${postDate}</small>
+                                </div>
+                            `;
+                        }
+                    });
+                }
+                userContentFeed.innerHTML = htmlContent;
+            }, (error) => {
+                console.error("Error fetching content:", error);
+                userContentFeed.innerHTML = '<p>Error loading content.</p>';
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BizWave Network - Content Feed</title>
+
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+  <style>
+    /* General Styles - Most of this can remain as is, or be moved to a shared CSS file */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f0f2f5;
+      color: #333;
+    }
+
+    .page-container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding-bottom: 60px; /* Space for fixed bottom nav */
+      box-sizing: border-box;
+    }
+
+    /* Header Styles */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 15px;
+      background-color: #fff;
+      border-bottom: 1px solid #eee;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+    }
+
+    /* Using a generic class for icon buttons now, apply Material Icons class in HTML */
+    .icon-button {
+      font-size: 24px;
+      cursor: pointer;
+      margin-right: 10px; /* Specific to back button */
+      color: #333; /* Default color for icons */
+    }
+
+    /* Profile Section - New or modified for conditional display */
+    .profile-section {
+      display: flex;
+      align-items: center;
+    }
+
+    .profile-pic {
+      width: 40px; /* Adjust size */
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 10px;
+      object-fit: cover;
+      border: 1px solid #eee; /* Subtle border for visibility */
+    }
+
+    .page-name {
+      font-weight: bold;
+      font-size: 1.1em;
+    }
+
+    .create-page-button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.9em;
+      text-decoration: none; /* If it's an <a> tag */
+      transition: background-color 0.2s;
+    }
+    .create-page-button:hover {
+        background-color: #0056b3;
+    }
+
+
+    .notification-area {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .notification-icon { /* Re-using .icon-button with specific margin */
+      font-size: 28px; /* Unicode bell size */
+      cursor: pointer;
+      margin-right: 0; /* Override default margin from .icon-button */
+    }
+
+    .notification-count {
+      background-color: red;
+      color: white;
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 0.75em;
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      display: none;
+    }
+
+    .notification-panel {
+      position: absolute;
+      top: 40px;
+      right: 0;
+      width: 300px;
+      background-color: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      z-index: 1001;
+      display: none;
+      padding: 10px;
+    }
+
+    .notification-panel h4 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 5px;
+    }
+
+    .notification-item {
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .notification-item:last-child {
+      border-bottom: none;
+    }
+
+    .notification-item .mark-read-button {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        padding: 5px 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.8em;
+    }
+
+    .notification-item .mark-read-button:hover {
+        background-color: #0056b3;
+    }
+
+    .search-bar-container {
+      padding: 15px;
+      background-color: #fff;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input {
+      flex-grow: 1;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      font-size: 1em;
+    }
+
+    .search-bar-container button {
+      padding: 10px 15px;
+      border: none;
+      background-color: #007bff;
+      color: white;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 1em;
+    }
+
+    .search-bar-container button:hover {
+      background-color: #0056b3;
+    }
+
+    .main-content {
+      flex-grow: 1;
+      padding: 15px;
+    }
+
+    .content-filter-nav {
+      display: flex;
+      justify-content: space-around;
+      background-color: #fff;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .filter-button {
+      flex: 1;
+      min-width: 80px;
+      padding: 10px 15px;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      background-color: #f8f8f8;
+      cursor: pointer;
+      font-size: 0.9em;
+      color: #555;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .filter-button:hover {
+      background-color: #eee;
+    }
+
+    .filter-button.active {
+      background-color: #007bff;
+      color: white;
+      border-color: #007bff;
+    }
+
+    .post-feed {
+      background-color: #fff;
+      border-radius: 8px;
+      padding: 15px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .content-item {
+      border: 1px solid #eee;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+      background-color: #fff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .content-item h3 {
+      margin-top: 0;
+      color: #007bff;
+    }
+
+    .content-item p {
+      line-height: 1.6;
+      color: #444;
+    }
+
+    .content-item video,
+    .content-item img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin-top: 10px;
+      border-radius: 4px;
+    }
+
+    .content-item small {
+      display: block;
+      margin-top: 10px;
+      color: #888;
+      font-size: 0.85em;
+    }
+
+    .bottom-nav {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #fff;
+      border-top: 1px solid #eee;
+      box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+      padding: 5px 0;
+      z-index: 1000;
+    }
+
+    .nav-button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #555;
+      font-size: 0.8em;
+      padding: 5px;
+      border-radius: 5px;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .nav-button span { /* For unicode icons */
+      font-size: 24px;
+      margin-bottom: 3px;
+    }
+    /* Apply Material Icons font to nav spans */
+    .nav-button .material-icons {
+        font-family: 'Material Icons';
+        font-weight: normal;
+        font-style: normal;
+        font-size: 24px;
+        line-height: 1;
+        text-transform: none;
+        letter-spacing: normal;
+        word-wrap: normal;
+        white-space: nowrap;
+        direction: ltr;
+        -webkit-font-feature-settings: 'liga';
+        -moz-font-feature-settings: 'liga';
+        font-feature-settings: 'liga';
+        -webkit-font-smoothing: antialiased;
+    }
+
+    .nav-button.active {
+      color: #007bff;
+      font-weight: bold;
+    }
+
+    .nav-button:hover {
+      background-color: #f0f0f0;
+      color: #007bff;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <header class="header">
+      <div class="header-left">
+        <span class="back-button material-icons" id="backButton">arrow_back</span>
+        <div id="headerProfileContainer">
+          <p>Loading profile status...</p>
+        </div>
+      </div>
+      <div class="notification-area">
+        <span class="notification-icon material-icons" id="notificationBell">notifications</span>
+        <span class="notification-count" id="notificationCount"></span>
+        <div class="notification-panel" id="notificationPanel">
+          <h4>Notifications</h4>
+          <div class="notification-item">No new notifications.</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="search-bar-container">
+      <input type="text" id="searchBar" class="search-input" placeholder="Search content or #hashtags..." />
+      <button id="searchButton" type="button">🔍 Search</button>
+    </div>
+
+    <main class="main-content">
+      <nav class="content-filter-nav">
+        <button class="filter-button active" data-filter="all" type="button">All Content</button>
+        <button class="filter-button" data-filter="video" type="button">Videos</button>
+        <button class="filter-button" data-filter="post" type="button">Posts</button>
+        <button class="filter-button" data-filter="business_listing" type="button">Business</button>
+        <button class="filter-button" data-filter="job_post" type="button">Jobs</button>
+      </nav>
+      <section class="post-feed" id="userContentFeed">
+        <p>Loading content...</p>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <a href="#" class="nav-button active" id="navContent">
+        <span class="material-icons">dashboard</span> Content
+      </a>
+      <a href="mypage.html" class="nav-button" id="navMyPage">
+        <span class="material-icons">person</span> My Page
+      </a>
+      <a href="follow.html" class="nav-button" id="navFollow">
+        <span class="material-icons">group</span> Follow
+      </a>
+      <a href="chat.html" class="nav-button" id="navChat">
+        <span class="material-icons">chat</span> Chat
+      </a>
+      <a href="#" class="nav-button" id="navMore">
+        <span class="material-icons">more_horiz</span> More </a>
+    </nav>
+  </div>
+
+  <script type="module">
+    import {
+      auth,
+      db,
+      onAuthStateChanged,
+      collection,
+      query,
+      where,
+      orderBy,
+      onSnapshot,
+      doc,
+      updateDoc,
+      getDoc,
+      // signOut // signOut is imported but not used in this file
+    } from './firebase_init.js';
+
+    let currentFilter = 'all';
+    let currentSearchTerm = '';
+    let currentUserId = null;
+
+    const backButton = document.getElementById('backButton');
+    const notificationBell = document.getElementById('notificationBell');
+    const notificationPanel = document.getElementById('notificationPanel');
+    const notificationCount = document.getElementById('notificationCount');
+    const userContentFeed = document.getElementById('userContentFeed');
+    const filterButtons = document.querySelectorAll('.filter-button');
+    const searchBar = document.getElementById('searchBar');
+    const searchButton = document.getElementById('searchButton');
+    const headerProfileContainer = document.getElementById('headerProfileContainer'); // New container for dynamic header content
+
+    // Debounce variable for search
+    let searchTimeout;
+
+    // Use window.history.back() for standard back navigation
+    backButton.addEventListener('click', () => window.history.back());
+
+    notificationBell.addEventListener('click', (e) => {
+      e.stopPropagation();
+      notificationPanel.style.display =
+        notificationPanel.style.display === 'block' ? 'none' : 'block';
+      // Mark all displayed notifications as seen by reducing count (or marking as read in DB)
+      // For simplicity, we are reducing UI count to 0, but ideally, you'd mark them read in DB.
+      // The setupNotificationListener already shows only unread, so clicking should clear visible count.
+      // A more robust approach would be to fetch notifications, mark all as read in DB, then refresh.
+      // For now, we update the UI count to 0 when panel is opened/closed.
+      if (notificationPanel.style.display === 'block') {
+         // Optionally, trigger a function to mark all currently displayed notifications as read in Firestore here.
+         // Example: markAllNotificationsAsRead(currentUserId);
+      }
+      updateNotificationCount(0); // This assumes displaying them means they are 'seen'
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!notificationPanel.contains(e.target) && !notificationBell.contains(e.target)) {
+        notificationPanel.style.display = 'none';
+      }
+    });
+
+    filterButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        if (!button.classList.contains('active')) {
+          filterButtons.forEach(btn => btn.classList.remove('active'));
+          button.classList.add('active');
+          currentFilter = button.dataset.filter;
+          loadContentFeed(currentFilter, currentSearchTerm);
+        }
+      });
+    });
+
+    searchBar.addEventListener('input', () => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        currentSearchTerm = searchBar.value.trim().toLowerCase();
+        loadContentFeed(currentFilter, currentSearchTerm);
+      }, 500); // Debounce search to prevent too many Firestore calls
+    });
+
+    searchButton.addEventListener('click', () => {
+      clearTimeout(searchTimeout); // Clear any pending debounced search
+      currentSearchTerm = searchBar.value.trim().toLowerCase();
+      loadContentFeed(currentFilter, currentSearchTerm);
+    });
+
+    // Handle authentication state changes
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUserId = user.uid;
+        console.log("page.html: User logged in:", user.uid, "Email:", user.email);
+        await loadHeaderProfile(currentUserId); // Load profile or create page button
+        loadContentFeed(currentFilter, currentSearchTerm);
+        setupNotificationListener(currentUserId);
+      } else {
+        currentUserId = null;
+        console.log("page.html: No user logged in. Displaying default header.");
+        // Display default "Profile" icon and "Profile Not Found" text, or a login prompt.
+        headerProfileContainer.innerHTML = `
+            <div class="profile-section">
+                <img src="https://via.placeholder.com/50/CCC/FFFFFF?text=G" alt="Guest" class="profile-pic"/>
+                <span class="page-name">Guest User</span>
+            </div>`;
+        userContentFeed.innerHTML = '<p>Please log in to view content. Some features may be limited.</p>';
+        // No notifications for guest
+        notificationPanel.innerHTML = '<h4>Notifications</h4><div class="notification-item">Please log in for notifications.</div>';
+        updateNotificationCount(0); // No notifications for guest user
+      }
+    });
+
+    // Function to conditionally load profile or create page button
+    async function loadHeaderProfile(userId) {
+        headerProfileContainer.innerHTML = '<p>Checking profile...</p>'; // Loading state
+
+        try {
+            const pageDocRef = doc(db, 'pages', userId);
+            const pageDocSnap = await getDoc(pageDocRef); // One-time fetch
+
+            if (pageDocSnap.exists()) {
+                // Page exists, display profile
+                const data = pageDocSnap.data();
+                headerProfileContainer.innerHTML = `
+                    <div class="profile-section">
+                        <img src="${data.profilePicUrl || 'https://via.placeholder.com/50/FFD700/FFFFFF?text=PP'}" alt="Profile Picture" class="profile-pic"/>
+                        <span class="page-name">${data.pageName || 'My Page'}</span>
+                    </div>`;
+                console.log("page.html: Profile loaded for user:", userId);
+            } else {
+                // No page exists, display "Create Page" button
+                headerProfileContainer.innerHTML = `
+                    <button id="createPageHeaderBtn" class="create-page-button">Create Your Page</button>`;
+                console.log("page.html: No page found for user. Displaying Create Page button.");
+
+                // Add event listener to the dynamically created button
+                // Use a non-arrow function to avoid potential closure issues with dynamic elements if this was in a loop
+                document.getElementById('createPageHeaderBtn').addEventListener('click', function() {
+                    console.log("Redirecting to mypage.html for page creation.");
+                    window.location.href = 'mypage.html'; // Redirect to mypage.html
+                });
+            }
+        } catch (error) {
+            console.error("page.html: Error loading header profile/create button:", error);
+            headerProfileContainer.innerHTML = `
+                <div class="profile-section">
+                    <img src="https://via.placeholder.com/50/CCC/FFFFFF?text=!" alt="Error" class="profile-pic"/>
+                    <span class="page-name">Error Loading Profile</span>
+                </div>`;
+            // Optional: Alert user or show a more prominent error message
+        }
+    }
+
+
+    function updateNotificationCount(count) {
+      if (count > 0) {
+        notificationCount.textContent = count;
+        notificationCount.style.display = 'block';
+      } else {
+        notificationCount.style.display = 'none';
+      }
+    }
+
+    async function markNotificationAsRead(notificationId) {
+      try {
+        await updateDoc(doc(db, 'notifications', notificationId), { read: true });
+        console.log("Notification marked as read:", notificationId);
+      } catch (error) {
+        console.error("Error marking notification as read:", error);
+      }
+    }
+
+    function setupNotificationListener(userId) {
+      // Listen for unread notifications for the current user
+      const q = query(
+        collection(db, 'notifications'),
+        where('userId', '==', userId),
+        where('read', '==', false),
+        orderBy('createdAt', 'desc') // Order by creation date
+      );
+
+      onSnapshot(q, (snapshot) => {
+        let html = '<h4>Notifications</h4>';
+        let count = 0;
+
+        if (snapshot.empty) {
+          html += '<div class="notification-item">No new notifications.</div>';
+        } else {
+          snapshot.forEach(doc => {
+            const n = doc.data();
+            // Ensure message is present before displaying
+            if (n.message) {
+                html += `
+                <div class="notification-item" data-notification-id="${doc.id}">
+                    <span>${n.message}</span>
+                    <button class="mark-read-button" data-id="${doc.id}" type="button">Mark as Read</button>
+                </div>`;
+                count++;
+            }
+          });
+        }
+
+        notificationPanel.innerHTML = html;
+        updateNotificationCount(count);
+
+        // Add event listeners to "Mark as Read" buttons
+        notificationPanel.querySelectorAll('.mark-read-button').forEach(button => {
+          button.addEventListener('click', (e) => {
+            const notificationId = e.target.dataset.id;
+            if (notificationId) {
+              markNotificationAsRead(notificationId);
+            }
+          });
+        });
+
+      }, (error) => {
+        console.error("Error fetching notifications:", error);
+        notificationPanel.innerHTML = '<h4>Notifications</h4><div class="notification-item">Error loading notifications.</div>';
+        updateNotificationCount(0); // Hide count on error
+      });
+    }
+
+    function loadContentFeed(filter = 'all', search = '') {
+      userContentFeed.innerHTML = '<p>Loading content...</p>';
+      console.log(`page.html: Loading content feed with filter: ${filter}, search: "${search}"`);
+
+      const baseRef = collection(db, 'content_posts');
+      const constraints = [];
+
+      if (filter !== 'all') {
+        constraints.push(where('type', '==', filter));
+      }
+      // Only add search constraint if search term is not empty
+      if (search) {
+        // IMPORTANT: For array-contains queries, ensure 'searchTerms' field exists and is indexed in Firestore.
+        // For more advanced search (e.g., partial matches), consider a dedicated search solution (Algolia, etc.)
+        constraints.push(where('searchTerms', 'array-contains', search));
+      }
+      // Always order by createdAt for consistent display
+      constraints.push(orderBy('createdAt', 'desc'));
+
+
+      const q = query(baseRef, ...constraints);
+
+      // Use onSnapshot for real-time updates to the feed
+      onSnapshot(q, (snapshot) => {
+        try {
+          if (snapshot.empty) {
+            console.log("page.html: No content found for current filters/search.");
+            userContentFeed.innerHTML = '<p>No content found.</p>';
+            return;
+          }
+
+          let html = '';
+          snapshot.forEach(doc => {
+            const post = doc.data();
+            // Safely get timestamp and format it
+            const time = post.createdAt ? new Date(post.createdAt.toDate()).toLocaleString() : 'N/A';
+            html += `
+              <div class="content-item">
+                <h3>${post.title || 'No Title'}</h3>
+                <p>${post.description || 'No description provided.'}</p>
+                ${post.contentUrl
+                  ? post.type === 'video'
+                    ? `<video controls src="${post.contentUrl}" title="${post.title || 'Content video'}"></video>`
+                    : `<img src="${post.contentUrl}" alt="${post.title || 'Content image'}" />`
+                  : ''}
+                <small>Posted: ${time}</small>
+              </div>`;
+          });
+
+          userContentFeed.innerHTML = html;
+          console.log(`page.html: Successfully loaded ${snapshot.size} content items.`);
+        } catch (innerError) {
+          console.error("page.html: Error processing content feed snapshot:", innerError);
+          userContentFeed.innerHTML = '<p>Error processing content. Please try again later.</p>';
+        }
+      }, (error) => {
+        console.error("page.html: Error fetching content feed from Firestore:", error);
+        userContentFeed.innerHTML = '<p>Error loading content. Please try again later.</p>';
+      });
+    }
+  </script>
+</body>
+</html>

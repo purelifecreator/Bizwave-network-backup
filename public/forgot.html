@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Forgot Password - BizWave</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #ff416c, #ff4b2b);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .forgot-box {
+      background: #fff;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.15);
+      width: 100%;
+      max-width: 400px;
+      animation: dropIn 0.6s ease;
+    }
+
+    .forgot-box h2 {
+      text-align: center;
+      color: #c62828;
+      margin-bottom: 25px;
+    }
+
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    .input-group label {
+      font-weight: 600;
+      margin-bottom: 5px;
+      display: block;
+      color: #333;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1em;
+    }
+
+    .btn {
+      width: 100%;
+      background: #c62828;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .back-btn {
+  position: absolute;  /* makes it float on top */
+  top: 20px;
+  left: 20px;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease-in-out;
+}
+
+.back-btn:hover {
+  background: #0056b3;
+  transform: scale(1.1) rotate(-10deg);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+}
+
+    .btn:hover {
+      background: #b71c1c;
+    }
+
+    .support {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 0.95em;
+    }
+    .support a {
+      color: #ff416c;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .support a:hover {
+      text-decoration: underline;
+    }
+
+    .message {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 0.95em;
+      font-weight: 500;
+    }
+    .message.success {
+        color: green;
+    }
+    .message.error {
+        color: red;
+    }
+
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="forgot-box">
+  <button class="back-btn" onclick="window.location.href='login.html'">&#8592;</button>
+    <h2>Reset Password</h2>
+
+    <form id="resetForm">
+      <div class="input-group">
+        <label for="email">Enter your email</label>
+        <input type="email" id="email" placeholder="e.g., yourname@example.com" required />
+      </div>
+
+      <button type="submit" class="btn">Send Reset Link</button>
+    </form>
+
+    <p class="message" id="msg"></p>
+
+    <p class="support">Need help? <a href="support.html">Contact support</a></p>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import { getAuth, sendPasswordResetEmail, fetchSignInMethodsForEmail } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDA8A19cX4F9LQHGR38lTct4txKRydh-7Y",
+  authDomain: "bizwave-network.firebaseapp.com",
+  projectId: "bizwave-network",
+  storageBucket: "bizwave-network.firebasestorage.app",
+  messagingSenderId: "988685686480",
+  appId: "1:988685686480:web:47073f4c1c7ff1420430d5",
+  measurementId: "G-FMG1CD2ZZG"
+};
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const resetForm = document.getElementById('resetForm');
+  const msg = document.getElementById('msg');
+
+  resetForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    msg.textContent = "";
+    msg.classList.remove('success', 'error');
+
+    const email = document.getElementById('email').value.trim();
+
+    if (!email) {
+      msg.textContent = "Please enter your email address.";
+      msg.classList.add('error');
+      return;
+    }
+
+    try {
+      // ✅ Check if email exists in Firebase
+      const methods = await fetchSignInMethodsForEmail(auth, email);
+
+      if (methods.length === 0) {
+        msg.textContent = "No account found with that email address.";
+        msg.classList.add('error');
+        return;
+      }
+
+      // ✅ Email exists → Send reset link
+      await sendPasswordResetEmail(auth, email);
+      msg.textContent = `Your reset link has been sent to ${email}. Please check your inbox (and spam folder).`;
+      msg.classList.add('success');
+      console.log("Password reset email sent to:", email);
+    } catch (error) {
+      let errorMessage = "An unknown error occurred. Please try again.";
+      switch (error.code) {
+        case 'auth/invalid-email':
+          errorMessage = "The email address is not valid,and its not found in bizwave network  pleas input the right email.";
+          break;
+        case 'auth/missing-email':
+          errorMessage = "Please enter an email address.";
+          break;
+        case 'auth/network-request-failed':
+          errorMessage = "Network error. Please check your internet connection.";
+          break;
+        default:
+          errorMessage = `Error: ${error.message}`;
+      }
+      console.error("Password Reset Error:", error);
+      msg.textContent = errorMessage;
+      msg.classList.add('error');
+    }
+  });
+</script>
+</body>
+</html>

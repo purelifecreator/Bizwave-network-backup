@@ -1,0 +1,126 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Authentication Helper Function ---
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // IMPORTANT: Temporarily simplified for immediate testing.
+    // In production, implement more robust isAdmin checks.
+    function isAdmin() {
+      // For now, let's assume any authenticated user can act as admin for testing.
+      // REPLACE THIS with your actual admin role check (e.g., from /users/{userId} document)
+      return isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+
+    // --- Global Default (Most Restrictive) ---
+    // Deny all access by default to any path not explicitly matched below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- 1. Users Collection (User Profiles and Roles) ---
+    // /users/{userId} (userId is Firebase Auth UID)
+    match /users/{userId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId; // Users can read their own profile
+      allow create: if isAuthenticated() && request.auth.uid == userId; // New user can create own profile
+      allow update: if isAuthenticated() && request.auth.uid == userId; // User can update own profile
+      allow delete: if isAdmin(); // Only admins delete
+    }
+
+    // --- 2. pages Collection (Your user-specific pages/profiles) ---
+    // /pages/{pageId} where pageId is the Firebase Auth UID
+    match /pages/{pageId} {
+      // READ: Anyone can read any user's public page.
+      allow read: if true;
+
+      // CREATE: Only authenticated user can create THEIR OWN page, with doc ID matching UID.
+      allow create: if isAuthenticated() && request.auth.uid == pageId;
+
+      // UPDATE: Only the page owner can update their page.
+      allow update: if isAuthenticated() && request.auth.uid == pageId;
+
+      // DELETE: Only the page owner or an admin can delete the page.
+      allow delete: if isAdmin() || (isAuthenticated() && request.auth.uid == pageId);
+    }
+
+    // --- 3. content_posts Collection (Global content feed) ---
+    // This explicitly matches the collection name used in your JS
+    match /content_posts/{postId} {
+      // READ: Anyone (authenticated or not) can read all content posts.
+      allow read: if true;
+
+      // CREATE: Only authenticated users can create posts.
+      // Ensure the 'userId' field in the new post matches the creator's UID.
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+
+      // UPDATE: Only the post owner or an admin can update.
+      allow update: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+
+      // DELETE: Only the post owner or an admin can delete.
+      allow delete: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+    }
+
+    // --- 4. usernames Collection (For unique username checks) ---
+    // /usernames/{username_without_@}
+    match /usernames/{username} {
+      // READ: Anyone can read to check availability.
+      allow read: if true;
+
+      // CREATE: Only authenticated users can create a username entry for their own UID.
+      // Ensure the 'userId' in the document matches their UID.
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+
+      // UPDATE/DELETE: Typically, usernames are created once and not updated/deleted by users.
+      // Allow admins to manage, and potentially allow owner to delete if account is deleted.
+      allow update, delete: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+    }
+
+    // --- 5. notifications Collection ---
+    // /notifications/{notificationId}
+    match /notifications/{notificationId} {
+      // READ: Only the recipient user or an admin can read their notifications.
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+
+      // CREATE: This should primarily be handled by backend (Cloud Functions)
+      // to prevent users from sending arbitrary notifications.
+      // For now, allow authenticated users to create if your app sends them directly.
+      allow create: if isAuthenticated();
+
+      // UPDATE: Only the recipient user (to mark as read) or admin can update.
+      allow update: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+
+      // DELETE: Only the recipient user or admin can delete.
+      allow delete: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+    }
+
+    // --- 6. Other collections (from your original rules) ---
+    // You'll need to re-evaluate and re-add specific rules for these once the core functionality is working.
+    // For now, they will fall under the default 'allow read, write: if false;'
+
+    /*
+    match /marketplace_listings/{listingId} {
+        // ... specific rules
+    }
+    match /kyc_applications/{appId} {
+        // ... specific rules
+    }
+    match /p2p_transactions/{transactionId} {
+        // ... specific rules
+    }
+    match /announcements/{announcementId} {
+        // ... specific rules
+    }
+    match /settings/{settingId} {
+        // ... specific rules
+    }
+    match /user_balances/{userId} {
+        // ... specific rules (ensure no client-side writes)
+    }
+    */
+  }
+}

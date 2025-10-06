@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign Up - BizWave Network</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  <style>
+    /* Your existing CSS remains here */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #0f0c29, #302b63, #24243e);
+      color: white;
+      min-height: 100vh;
+      padding: 20px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .side-effect {
+      position: fixed;
+      top: -50%;
+      width: 20px;
+      height: 200%;
+      background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.1), rgba(255,255,255,0.15) 20px);
+      animation: scrollDown 6s linear infinite;
+      z-index: 1;
+    }
+    .side-effect.left { left: 0; }
+    .side-effect.right { right: 0; }
+
+    @keyframes scrollDown {
+      0% { transform: translateY(-100px); }
+      100% { transform: translateY(100px); }
+    }
+
+    .container {
+      position: relative;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 30px;
+      border-radius: 15px;
+      max-width: 400px;
+      margin: 0 auto;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      animation: fadeIn 1s ease;
+      z-index: 2;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #ffcc70;
+    }
+
+    .input-box {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .input-box input {
+      width: 100%;
+      padding: 12px 45px 12px 15px;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      font-size: 1em;
+    }
+
+    .input-box i {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #666;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(45deg, #ff5722, #ff9800, #ff5722);
+      background-size: 300% 300%;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      color: white;
+      cursor: pointer;
+      animation: glowButton 2s linear infinite;
+      transition: transform 0.2s;
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+    }
+
+    @keyframes glowButton {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .bottom-text {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 0.9em;
+    }
+
+    .bottom-text a {
+      color: #ffcc70;
+      text-decoration: none;
+    }
+
+    .bottom-text a:hover {
+      text-decoration: underline;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .shake {
+        animation: shake 0.3s ease-in-out;
+    }
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        50% { transform: translateX(5px); }
+        75% { transform: translateX(-5px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="side-effect left"></div>
+  <div class="side-effect right"></div>
+
+  <div class="container">
+    <h2>Create Your BizWave Account</h2>
+    <form id="signupForm">
+      <div class="input-box"><input type="text" id="fullName" placeholder="Full Name" required /><i class="fas fa-user"></i></div>
+      <div class="input-box"><input type="email" id="email" placeholder="Email Address" required /><i class="fas fa-envelope"></i></div>
+      <div class="input-box"><input type="tel" id="phone" placeholder="Phone Number" required /><i class="fas fa-phone"></i></div>
+      <div class="input-box"><input type="password" id="password" placeholder="Password" required /><i class="fas fa-lock"></i></div>
+      <div class="input-box"><input type="text" id="state" placeholder="State" required /><i class="fas fa-map-marker-alt"></i></div>
+      <div class="input-box"><input type="text" id="city" placeholder="City" required /><i class="fas fa-city"></i></div>
+      <div class="input-box"><input type="text" id="country" placeholder="Country" required /><i class="fas fa-flag"></i></div>
+      <div class="input-box"><input type="number" id="age" placeholder="Age" required /><i class="fas fa-birthday-cake"></i></div>
+      <div class="input-box"><input type="tel" id="whatsapp" placeholder="WhatsApp Number" required /><i class="fas fa-phone"></i></div>
+      <div class="input-box"><input type="email" id="referral" placeholder="Referral Email (optional)" /><i class="fas fa-user-plus"></i></div>
+      <div class="input-box"><input type="password" id="repeatPassword" placeholder="Repeat Password" required /><i class="fas fa-lock"></i></div>
+      <button type="submit" class="btn">Sign Up</button>
+    </form>
+    <div class="bottom-text">Already have an account? <a href="login.html">Log in</a></div>
+  </div>
+
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, updateProfile, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js";
+  import { getFirestore, collection, doc, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js";
+
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDA8A19cX4F9LQHGR38lTct4txKRydh-7Y",
+  authDomain: "bizwave-network.firebaseapp.com",
+  projectId: "bizwave-network",
+  storageBucket: "bizwave-network.firebasestorage.app",
+  messagingSenderId: "988685686480",
+  appId: "1:988685686480:web:47073f4c1c7ff1420430d5",
+  measurementId: "G-FMG1CD2ZZG"
+};
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  const form = document.getElementById('signupForm');
+
+  function showError(inputId, message) {
+    const input = document.getElementById(inputId);
+    input.style.border = "2px solid red";
+    input.classList.add("shake");
+    alert("❌ " + message);
+    setTimeout(() => {
+      input.classList.remove("shake");
+      input.style.border = "";
+    }, 2000);
+  }
+
+  function showSuccess(message) {
+    alert("✅ " + message);
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    // Collect values
+    const fullName = document.getElementById('fullName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim(); // Still collected for information
+    const password = document.getElementById('password').value;
+    const repeatPassword = document.getElementById('repeatPassword').value;
+    const referral = document.getElementById('referral').value.trim();
+    const state = document.getElementById('state').value.trim();
+    const city = document.getElementById('city').value.trim();
+    const country = document.getElementById('country').value.trim();
+    const age = document.getElementById('age').value.trim();
+    const whatsapp = document.getElementById('whatsapp').value.trim(); // Still collected for information
+
+    // Validate inputs
+    if (!fullName) return showError("fullName", "Please enter your full name");
+    if (!email) return showError("email", "Email is required");
+    if (!phone) return showError("phone", "Phone number is required");
+    if (!state) return showError("state", "Please enter your state");
+    if (!city) return showError("city", "Please enter your city");
+    if (!country) return showError("country", "Country is required");
+    if (!age || isNaN(age)) return showError("age", "Enter a valid age");
+    if (!whatsapp) return showError("whatsapp", "WhatsApp number is required");
+
+    // Password format validation
+    const strongPass = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{6,}$/;
+    if (!strongPass.test(password)) {
+      return showError("password", "Password must contain upper, lower case letters, a number, and be 6+ characters.");
+    }
+
+    if (password !== repeatPassword) {
+      return showError("repeatPassword", "Passwords do not match");
+    }
+
+    // Firebase Authentication (Email/Password only)
+    try {
+      // Create user with email and password
+      const userCred = await createUserWithEmailAndPassword(auth, email, password);
+      // Update user profile with full name
+      await updateProfile(userCred.user, { displayName: fullName });
+
+      // Store additional user data in Firestore
+      await setDoc(doc(db, 'users', userCred.user.uid), {
+        fullName,
+        email,
+        phone, // Stored as information
+        referral,
+        state,
+        city,
+        country,
+        age: parseInt(age, 10), // Ensure age is stored as a number
+        whatsapp, // Stored as information
+        createdAt: serverTimestamp(),
+        lastSeen: serverTimestamp()
+      });
+
+      showSuccess("Account created successfully. Redirecting to login...");
+      setTimeout(() => {
+        window.location.href = "https://bizwave-network.web.app/login.html"; // Ensure this URL is correct
+      }, 1500);
+    } catch (error) {
+      console.error("Firebase error during signup:", error); // Log the full error for debugging
+
+      // Handle Firebase-specific errors
+      switch (error.code) {
+        case "auth/email-already-in-use":
+          showError("email", "This email is already registered.");
+          break;
+        case "auth/invalid-email":
+          showError("email", "Invalid email format.");
+          break;
+        case "auth/weak-password":
+          showError("password", "Password is too weak. Please use a stronger password.");
+          break;
+        default:
+          alert(`⚠️ An unexpected error occurred: ${error.message}. Please try again later.`);
+      }
+    }
+  });
+
+  // Auto-update user's lastSeen (if they are logged in)
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      // Only update if there's a user and a document exists
+      const userDocRef = doc(db, 'users', user.uid);
+      updateDoc(userDocRef, {
+        lastSeen: serverTimestamp()
+      }).catch(error => console.error("Error updating lastSeen:", error));
+    }
+  });
+</script>
+</body>
+</html>

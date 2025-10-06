@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - BizWave Network</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #00c6ff, #0072ff);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-box {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.15);
+      width: 100%;
+      max-width: 400px;
+      animation: dropIn 0.7s ease;
+    }
+    .login-box h2 {
+      text-align: center;
+      color: #0d47a1;
+      margin-bottom: 10px;
+    }
+    .welcome-msg {
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    .input-group {
+      margin-bottom: 20px;
+    }
+    .input-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #333;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1em;
+    }
+    .btn {
+      width: 100%;
+      background: #0d47a1;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    .btn:hover {
+      background: #1565c0;
+    }
+    .bottom-link {
+      text-align: center;
+      margin-top: 15px;
+    }
+    .bottom-link a {
+      color: #0d47a1;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .page-message {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 0.95em;
+      font-weight: 500;
+    }
+    .page-message.success { color: green; }
+    .page-message.error { color: red; }
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-80px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 500px) {
+      .login-box { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-box">
+  <h2>Welcome Back to BizWave</h2>
+  <div class="welcome-msg" id="welcomeText">Loading...</div>
+
+  <form id="loginForm">
+    <div class="input-group">
+      <label for="emailOrPhone">Email or Phone</label>
+      <input type="text" id="emailOrPhone" placeholder="Enter email or phone" required />
+    </div>
+
+    <div class="input-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter password" required />
+    </div>
+
+    <button class="btn" type="submit">Login</button>
+    <p class="page-message" id="loginMessage"></p>
+
+    <div class="bottom-link">
+      Don't have an account? <a href="signup.html">Sign Up</a><br>
+      <a href="forgot.html">Forgot Password?</a>
+    </div>
+  </form>
+</div>
+
+<script type="module">
+  import {
+    auth,
+    onAuthStateChanged,
+    signInWithEmailAndPassword,
+    setPersistence,
+    browserLocalPersistence
+  } from './firebase_init.js';
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const loginMessage = document.getElementById("loginMessage");
+    const welcome = document.getElementById("welcomeText");
+
+    // Realtime auth state
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const name = user.displayName || user.email || "User";
+        welcome.innerText = `Welcome Back, ${name}`;
+      } else {
+        welcome.innerText = `Welcome, Guest`;
+      }
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      loginMessage.textContent = "";
+      loginMessage.classList.remove('success', 'error');
+
+      const emailOrPhone = document.getElementById("emailOrPhone").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      if (!emailOrPhone || !password) {
+        loginMessage.textContent = "Please enter both email/phone and password.";
+        loginMessage.classList.add('error');
+        return;
+      }
+
+      if (emailOrPhone.includes("@") && emailOrPhone.includes(".")) {
+        setPersistence(auth, browserLocalPersistence)
+          .then(() => signInWithEmailAndPassword(auth, emailOrPhone, password))
+          .then((userCredential) => {
+            const user = userCredential.user;
+            console.log("Login successful:", user);
+            loginMessage.textContent = "Login successful! Redirecting...";
+            loginMessage.classList.add('success');
+            setTimeout(() => {
+              window.location.href = "dasboard.html";
+            }, 1500);
+          })
+          .catch((error) => {
+            let errorMessage = "An error occurred during login.";
+            switch (error.code) {
+              case 'auth/user-not-found':
+                errorMessage = "No user found with this email.";
+                break;
+              case 'auth/wrong-password':
+                errorMessage = "Incorrect password.";
+                break;
+              case 'auth/invalid-email':
+                errorMessage = "Invalid email format.";
+                break;
+              case 'auth/too-many-requests':
+                errorMessage = "Too many failed attempts. Try again later.";
+                break;
+              case 'auth/network-request-failed':
+                errorMessage = "Network error. Check your connection.";
+                break;
+              default:
+                errorMessage = `Error: ${error.message}`;
+            }
+            console.error("Login Error:", error);
+            loginMessage.textContent = errorMessage;
+            loginMessage.classList.add('error');
+          });
+      } else {
+        loginMessage.textContent = "Phone login is not implemented. Please use email.";
+        loginMessage.classList.add('error');
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

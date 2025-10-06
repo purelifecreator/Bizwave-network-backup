@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "default": "bizwave-network",
+    "new": "dbizwave-networks",
+    "main": "bizwave-network"
+  },
+  "targets": {},
+  "etags": {}
+}

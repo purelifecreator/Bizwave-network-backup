@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BizWave Network - My Page</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+    }
+    .main-bg {
+        background: linear-gradient(to bottom right, #e2e8f0, #cbd5e1);
+    }
+  </style>
+</head>
+<body class="main-bg min-h-screen flex flex-col items-center">
+
+  <!-- Header -->
+  <header class="w-full bg-blue-800 text-white shadow-lg p-4 flex justify-between items-center rounded-b-lg">
+    <div class="flex items-center gap-2">
+      <span class="material-icons cursor-pointer text-xl">arrow_back</span>
+      <h1 class="text-xl font-bold">My BizWave Page</h1>
+    </div>
+    <span class="material-icons cursor-pointer text-xl">menu</span>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="w-full max-w-lg p-4">
+    
+    <!-- Custom Message Box -->
+    <div id="messageBox" class="hidden mb-4 p-4 rounded-lg text-white font-semibold text-sm transition-all duration-300 ease-in-out"></div>
+
+    <!-- Create Page Form -->
+    <div id="createPageContainer" class="bg-white p-6 rounded-2xl shadow-xl transition-all duration-500 ease-in-out">
+        <h2 class="text-2xl font-bold text-center text-blue-800 mb-6">Create Your Page</h2>
+        <form id="createPageForm" class="space-y-4">
+            <input type="email" id="email" placeholder="BizWave Email" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <input type="password" id="password" placeholder="Password" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <input type="text" id="pageName" placeholder="Page Name" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <input type="text" id="username" placeholder="Username (@)" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <select id="pageType" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <option value="">Select Page Type</option>
+                <option value="Business">Business</option>
+                <option value="Social">Social</option>
+                <option value="Developers">Developers</option>
+                <option value="All">All</option>
+            </select>
+            <input type="number" id="age" placeholder="Age (optional)" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <input type="email" id="publicEmail" placeholder="Public Email (optional)" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <label class="block text-sm font-medium text-gray-700">Profile/Business Logo URL (use a URL from the web)</label>
+            <input type="url" id="logoUrl" placeholder="https://example.com/logo.png" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg shadow-md hover:bg-blue-700 transition duration-300">Create My Page</button>
+        </form>
+    </div>
+
+    <!-- Profile and Edit Section -->
+    <div id="profileContainer" class="hidden w-full space-y-4">
+        <!-- Profile Card -->
+        <div id="profileCard" class="bg-white p-6 rounded-2xl shadow-xl text-center">
+            <img id="profilePic" class="w-24 h-24 rounded-full mx-auto mb-4 object-cover border-4 border-white shadow-md" src="https://placehold.co/96x96/e2e8f0/1a202c?text=Logo" alt="Profile Logo">
+            <h3 id="profileName" class="text-2xl font-bold text-blue-800">[My Page Name]</h3>
+            <p id="profileUsername" class="text-sm text-gray-500 mb-2">@username_placeholder</p>
+            <p id="profileBio" class="text-md text-gray-600 mb-4">Page Description or Bio</p>
+            <p id="profilePublicEmail" class="text-sm text-gray-500 mb-2"></p>
+            <button id="editBtn" class="bg-gray-200 text-gray-700 font-semibold py-2 px-6 rounded-full hover:bg-gray-300 transition duration-300">Edit Profile</button>
+        </div>
+
+        <!-- Edit Page Form -->
+        <div id="editPageContainer" class="hidden bg-white p-6 rounded-2xl shadow-xl">
+            <h2 class="text-2xl font-bold text-center text-blue-800 mb-6">Edit Your Page</h2>
+            <form id="editPageForm" class="space-y-4">
+                <input type="password" id="editPassword" placeholder="Confirm Password" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <input type="text" id="editPageName" placeholder="Page Name" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <input type="text" id="editUsername" placeholder="Username (@)" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <select id="editPageType" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="Business">Business</option>
+                    <option value="Social">Social</option>
+                    <option value="Developers">Developers</option>
+                    <option value="All">All</option>
+                </select>
+                <input type="number" id="editAge" placeholder="Age (optional)" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <input type="email" id="editPublicEmail" placeholder="Public Email (optional)" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <label class="block text-sm font-medium text-gray-700">New Profile/Business Logo URL</label>
+                <input type="url" id="editLogoUrl" placeholder="https://example.com/logo.png" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg shadow-md hover:bg-blue-700 transition duration-300">Save Changes</button>
+            </form>
+        </div>
+
+        <!-- Add Post Form -->
+        <div id="addPostContainer" class="hidden bg-white p-6 rounded-2xl shadow-xl">
+            <h2 class="text-2xl font-bold text-center text-blue-800 mb-6">Add New Post</h2>
+            <form id="addPostForm" class="space-y-4">
+                <input type="text" id="postTitle" placeholder="Post Title" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <textarea id="postContent" placeholder="Your post content..." required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 h-32"></textarea>
+                <input type="url" id="postImageUrl" placeholder="Image URL (optional)" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg shadow-md hover:bg-blue-700 transition duration-300">Publish Post</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Latest Content Feed -->
+    <div id="contentFeed" class="w-full mt-6 space-y-4">
+      <h2 class="text-xl font-bold text-center text-blue-800">My Latest Content</h2>
+      <!-- Posts will be injected here by JavaScript -->
+      <div id="postList" class="space-y-4">
+        <p class="text-center text-gray-500">Loading your posts...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-blue-800 text-white shadow-inner flex justify-around items-center py-2">
+    <a href="#" id="postsNavBtn" class="flex flex-col items-center p-2 rounded-lg hover:bg-blue-700 transition duration-300">
+      <span class="text-2xl font-bold">📄</span>
+      <span class="text-xs">Posts</span>
+    </a>
+    <a href="#" id="addPostNavBtn" class="flex flex-col items-center p-2 rounded-lg hover:bg-blue-700 transition duration-300">
+      <span class="text-2xl font-bold">➕</span>
+      <span class="text-xs">New Post</span>
+    </a>
+    <a href="#" id="profileNavBtn" class="flex flex-col items-center p-2 rounded-lg hover:bg-blue-700 transition duration-300">
+      <span class="text-2xl font-bold">👤</span>
+      <span class="text-xs">My Page</span>
+    </a>
+  </nav>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  // Global variables provided by the environment
+  const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+  const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+  const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : '';
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  let userId = '';
+
+  // DOM Elements
+  const messageBox = document.getElementById("messageBox");
+  const createPageContainer = document.getElementById("createPageContainer");
+  const createPageForm = document.getElementById("createPageForm");
+  const profileContainer = document.getElementById("profileContainer");
+  const editPageContainer = document.getElementById("editPageContainer");
+  const editPageForm = document.getElementById("editPageForm");
+  const addPostContainer = document.getElementById("addPostContainer");
+  const addPostForm = document.getElementById("addPostForm");
+  const contentFeed = document.getElementById("contentFeed");
+  const postList = document.getElementById("postList");
+  const editBtn = document.getElementById("editBtn");
+  const profilePic = document.getElementById("profilePic");
+  const postsNavBtn = document.getElementById("postsNavBtn");
+  const addPostNavBtn = document.getElementById("addPostNavBtn");
+  const profileNavBtn = document.getElementById("profileNavBtn");
+
+  // Custom function to show messages
+  function showMessage(message, isError = false) {
+    messageBox.innerText = message;
+    messageBox.style.display = 'block';
+    if (isError) {
+      messageBox.className = 'mb-4 p-4 rounded-lg bg-red-500 text-white font-semibold text-sm transition-all duration-300 ease-in-out';
+    } else {
+      messageBox.className = 'mb-4 p-4 rounded-lg bg-green-500 text-white font-semibold text-sm transition-all duration-300 ease-in-out';
+    }
+    setTimeout(() => {
+      messageBox.style.display = 'none';
+    }, 5000);
+  }
+
+  // Auth state change listener
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      userId = user.uid;
+      const docPath = `artifacts/${appId}/users/${userId}/pages/my-page`;
+      const pageRef = doc(db, docPath);
+      const pageSnap = await getDoc(pageRef);
+      if (pageSnap.exists()) {
+        showProfile(pageSnap.data());
+      } else {
+        createPageContainer.classList.remove('hidden');
+        profileContainer.classList.add('hidden');
+        contentFeed.classList.add('hidden');
+      }
+    } else {
+      try {
+        if (initialAuthToken) {
+            await signInWithCustomToken(auth, initialAuthToken);
+        } else {
+            await signInAnonymously(auth);
+        }
+      } catch(error) {
+        console.error("Firebase auth error:", error);
+      }
+    }
+  });
+
+  // Handle Page Creation
+  createPageForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const user = auth.currentUser;
+    if (!user) return showMessage("Authentication failed. Please refresh.", true);
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    try {
+      const credential = EmailAuthProvider.credential(email, password);
+      await reauthenticateWithCredential(user, credential);
+
+      const data = {
+        pageName: document.getElementById("pageName").value,
+        username: document.getElementById("username").value,
+        pageType: document.getElementById("pageType").value,
+        age: document.getElementById("age").value,
+        publicEmail: document.getElementById("publicEmail").value,
+        logoUrl: document.getElementById("logoUrl").value,
+        createdOn: new Date().toISOString()
+      };
+      
+      const docPath = `artifacts/${appId}/users/${userId}/pages/my-page`;
+      await setDoc(doc(db, docPath), data);
+      showMessage("✅ Page created successfully!");
+      showProfile(data);
+    } catch (err) {
+      showMessage("Error creating page: " + err.message, true);
+    }
+  });
+
+  // Handle Editing
+  editPageForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const user = auth.currentUser;
+    if (!user) return showMessage("Authentication failed. Please refresh.", true);
+
+    const password = document.getElementById("editPassword").value;
+
+    try {
+      const credential = EmailAuthProvider.credential(user.email, password);
+      await reauthenticateWithCredential(user, credential);
+
+      const updates = {
+        pageName: document.getElementById("editPageName").value,
+        username: document.getElementById("editUsername").value,
+        pageType: document.getElementById("editPageType").value,
+        age: document.getElementById("editAge").value,
+        publicEmail: document.getElementById("editPublicEmail").value,
+        logoUrl: document.getElementById("editLogoUrl").value,
+        updatedOn: new Date().toISOString()
+      };
+      
+      const docPath = `artifacts/${appId}/users/${userId}/pages/my-page`;
+      await updateDoc(doc(db, docPath), updates);
+      showMessage("✅ Profile updated successfully!");
+      showProfile(updates);
+    } catch (err) {
+      showMessage("Error updating profile: " + err.message, true);
+    }
+  });
+
+  // Handle Post Creation
+  addPostForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const user = auth.currentUser;
+    if (!user) return showMessage("Authentication failed.", true);
+
+    const postData = {
+      title: document.getElementById("postTitle").value,
+      content: document.getElementById("postContent").value,
+      imageUrl: document.getElementById("postImageUrl").value,
+      createdAt: new Date().toISOString()
+    };
+
+    try {
+      const collectionPath = `artifacts/${appId}/users/${userId}/posts`;
+      await addDoc(collection(db, collectionPath), postData);
+      showMessage("✅ Post published successfully!");
+      addPostForm.reset();
+      showPosts();
+    } catch (err) {
+      showMessage("Error publishing post: " + err.message, true);
+    }
+  });
+
+  // Show profile and hide forms
+  function showProfile(data) {
+    createPageContainer.classList.add('hidden');
+    editPageContainer.classList.add('hidden');
+    addPostContainer.classList.add('hidden');
+    profileContainer.classList.remove('hidden');
+    contentFeed.classList.remove('hidden');
+
+    document.getElementById("profileName").innerText = data.pageName || "N/A";
+    document.getElementById("profileUsername").innerText = "@" + (data.username || "N/A");
+    document.getElementById("profileBio").innerText = `${data.pageType || 'General'} page`;
+    document.getElementById("profilePublicEmail").innerText = data.publicEmail || "";
+    profilePic.src = data.logoUrl || "https://placehold.co/96x96/e2e8f0/1a202c?text=Logo";
+
+    // Pre-fill edit form
+    document.getElementById("editPageName").value = data.pageName || "";
+    document.getElementById("editUsername").value = data.username || "";
+    document.getElementById("editPageType").value = data.pageType || "";
+    document.getElementById("editAge").value = data.age || "";
+    document.getElementById("editPublicEmail").value = data.publicEmail || "";
+    document.getElementById("editLogoUrl").value = data.logoUrl || "";
+
+    showPosts();
+  }
+
+  // Show posts feed
+  function showPosts() {
+    profileContainer.classList.remove('hidden');
+    editPageContainer.classList.add('hidden');
+    addPostContainer.classList.add('hidden');
+    contentFeed.classList.remove('hidden');
+    
+    // Set up real-time listener for posts
+    const postsCollection = collection(db, `artifacts/${appId}/users/${userId}/posts`);
+    onSnapshot(postsCollection, (querySnapshot) => {
+      postList.innerHTML = '';
+      if (querySnapshot.empty) {
+        postList.innerHTML = `<p class="text-center text-gray-500">You have no posts yet. Click the "+" button to create one!</p>`;
+      } else {
+        querySnapshot.forEach((doc) => {
+          const postData = doc.data();
+          const postElement = document.createElement('div');
+          postElement.className = "bg-white p-4 rounded-lg shadow-md";
+          postElement.innerHTML = `
+            <h3 class="text-lg font-bold text-blue-800 mb-1">${postData.title}</h3>
+            <p class="text-gray-700 mb-2">${postData.content}</p>
+            ${postData.imageUrl ? `<img src="${postData.imageUrl}" class="w-full h-auto rounded-lg mb-2" alt="Post Image">` : ''}
+            <p class="text-xs text-gray-400">Published on ${new Date(postData.createdAt).toLocaleDateString()}</p>
+          `;
+          postList.prepend(postElement);
+        });
+      }
+    });
+  }
+
+  // Navigation handlers
+  profileNavBtn.addEventListener("click", () => {
+    profileContainer.classList.remove('hidden');
+    editPageContainer.classList.add('hidden');
+    addPostContainer.classList.add('hidden');
+    contentFeed.classList.add('hidden');
+  });
+
+  addPostNavBtn.addEventListener("click", () => {
+    profileContainer.classList.add('hidden');
+    editPageContainer.classList.add('hidden');
+    addPostContainer.classList.remove('hidden');
+    contentFeed.classList.add('hidden');
+  });
+  
+  postsNavBtn.addEventListener("click", showPosts);
+
+  // Toggle between profile and edit form
+  editBtn.addEventListener("click", () => {
+    editPageContainer.classList.toggle('hidden');
+    addPostContainer.classList.add('hidden');
+  });
+
+</script>
+</body>
+</html>

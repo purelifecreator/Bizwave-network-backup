@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>BizWave Admin Login Debug</title>
+</head>
+<body>
+  <h2>Admin Login Debug</h2>
+  <input type="email" id="adminEmail" placeholder="Email"><br>
+  <input type="password" id="adminPassword" placeholder="Password"><br>
+  <input type="text" id="adminCode" placeholder="Code"><br>
+  <input type="text" id="adminNote" placeholder="Note"><br>
+  <button id="loginButton">Login</button>
+  <div id="logOutput" style="color:red;margin-top:20px;"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAodEQHBauD7DYtiOOqWQgqGOOyTc0Fte8",
+      authDomain: "bizwave-network.firebaseapp.com",
+      projectId: "bizwave-network",
+      storageBucket: "bizwave-network.firebaseapp.com",
+      messagingSenderId: "988685686480",
+      appId: "1:988685686480:web:5a5a438f386147ac0430d5"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const ADMIN_NOTE_REQUIRED = "TANAJOHN";
+    const ADMIN_CODES = ["TN1234567890CODE"]; // shortened for demo
+
+    const showLog = (msg) => {
+      const div = document.createElement("div");
+      div.textContent = msg;
+      document.getElementById("logOutput").appendChild(div);
+    };
+
+    document.getElementById("loginButton").addEventListener("click", async () => {
+      showLog("Login button clicked");
+
+      const email = document.getElementById("adminEmail").value.trim();
+      const password = document.getElementById("adminPassword").value.trim();
+      const code = document.getElementById("adminCode").value.trim();
+      const note = document.getElementById("adminNote").value.trim();
+
+      if (!email || !password || !code || !note) {
+        showLog("All fields are required.");
+        return;
+      }
+
+      if (note !== ADMIN_NOTE_REQUIRED) {
+        showLog("Invalid admin note.");
+        return;
+      }
+
+      if (!ADMIN_CODES.includes(code)) {
+        showLog("Invalid admin code.");
+        return;
+      }
+
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        showLog("Login success: " + userCredential.user.uid);
+      } catch (err) {
+        showLog("Login error: " + err.message);
+      }
+    });
+  </script>
+</body>
+</html>

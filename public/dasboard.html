@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard - BizWave Network</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    /* Basic Resets & Global Styles */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #f0f2f5; /* Light background */
+      color: #333;
+      min-height: 100vh; /* Ensure full viewport height */
+      display: flex;
+      flex-direction: column; /* Stack header, main, footer vertically */
+      overflow-x: hidden; /* Prevent horizontal scroll due to side menu */
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit; /* Inherit color from parent */
+    }
+
+    /* Keyframe Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideInFromLeft {
+        from { transform: translateX(-100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes colorCycle {
+        0%   { background-color: #00c6ff; } /* Light Blue */
+        16%  { background-color: #0072ff; } /* Dark Blue */
+        33%  { background-color: #FF0000; } /* Red */
+        50%  { background-color: #FFFF00; } /* Yellow */
+        66%  { background-color: #FFA500; } /* Orange */
+        83%  { background-color: #800080; } /* Purple */
+        100% { background-color: #00c6ff; } /* Back to Light Blue */
+    }
+    @keyframes pulseShadow {
+        0%   { box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        50%  { box-shadow: 0 0 20px rgba(0,0,0,0.2), 0 0 5px rgba(0,0,0,0.1); }
+        100% { box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    }
+    @keyframes subtleBodyMovement {
+        0%   { transform: translateY(0); }
+        25%  { transform: translateY(-1px); }
+        75%  { transform: translateY(1px); }
+        100% { transform: translateY(0); }
+    }
+
+
+    /* Header */
+    .header {
+      background: #ffffff;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.08); /* More prominent shadow */
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .logo-container img {
+      height: 40px; /* Adjust as needed */
+      width: auto;
+      object-fit: contain;
+    }
+
+    .menu-icon {
+      font-size: 28px;
+      cursor: pointer;
+      color: #0d47a1;
+      transition: transform 0.3s ease;
+      padding: 5px;
+      border-radius: 5px; /* Softer edges */
+    }
+    .menu-icon:hover {
+        background-color: rgba(0, 114, 255, 0.1); /* Subtle hover background */
+        transform: scale(1.1);
+    }
+
+    .welcome-section {
+      font-size: 16px;
+      font-weight: 600;
+      color: #0d47a1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-profile-pic {
+      width: 45px; /* Slightly larger */
+      height: 45px; /* Slightly larger */
+      border-radius: 50%;
+      background: linear-gradient(45deg, #00c6ff, #0072ff); /* Gradient background */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px; /* Larger font */
+      font-weight: bold;
+      color: white; /* White text for contrast */
+      overflow: hidden;
+      cursor: pointer;
+      border: 3px solid #0056b3; /* More prominent border */
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.5), 0 2px 5px rgba(0,0,0,0.2); /* Inner and outer shadow */
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .user-profile-pic:hover {
+        transform: scale(1.08);
+        box-shadow: 0 0 0 3px #00c6ff, 0 4px 10px rgba(0,0,0,0.3); /* Enhanced hover shadow */
+    }
+    .user-profile-pic img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Side Menu */
+    .side-menu {
+      position: fixed;
+      top: 0;
+      left: -280px;
+      width: 270px;
+      height: 100%;
+      background: #ffffff;
+      box-shadow: 4px 0 15px rgba(0,0,0,0.2); /* Stronger shadow */
+      z-index: 1100;
+      transition: left 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* Bouncy animation */
+      padding-top: 80px;
+      box-sizing: border-box;
+    }
+
+    .side-menu.active {
+      left: 0;
+    }
+
+    .side-menu-header {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        padding: 15px 20px;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background: linear-gradient(to right, #0d47a1, #0072ff); /* Gradient header */
+        color: white;
+        font-weight: 600;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        z-index: 1;
+    }
+    .side-menu-header .close-btn {
+        font-size: 30px;
+        cursor: pointer;
+        margin-right: auto;
+        padding: 0 5px;
+        transition: transform 0.3s ease;
+    }
+    .side-menu-header .close-btn:hover {
+        transform: rotate(90deg) scale(1.1); /* Rotate on close */
+    }
+
+    .side-menu ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .side-menu li a {
+      display: flex;
+      align-items: center;
+      padding: 15px 20px;
+      color: #333;
+      font-size: 16px;
+      border-bottom: 1px solid #eee;
+      transition: background 0.2s ease, color 0.2s ease, padding-left 0.2s ease;
+    }
+    .side-menu li a:hover {
+      background: #e6f7ff; /* Lighter blue hover */
+      color: #0d47a1;
+      padding-left: 25px; /* Slight indent on hover */
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex-grow: 1;
+      padding: 20px;
+      min-height: calc(100vh - 180px);
+      box-sizing: border-box;
+      animation: fadeIn 0.8s ease-out;
+      overflow-y: auto; /* Enable scrolling for content */
+    }
+
+    .content-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08); /* More depth */
+        padding: 25px;
+        margin-bottom: 25px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .content-card:hover {
+        transform: translateY(-5px); /* Lift on hover */
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15); /* Stronger shadow on hover */
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      background: #ffffff;
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 -4px 8px rgba(0,0,0,0.08); /* More prominent shadow */
+      position: sticky;
+      bottom: 0;
+      z-index: 999;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .nav-button {
+      flex: 1;
+      text-align: center;
+      padding: 10px 0;
+      color: white; /* Text color always white for contrast with changing background */
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px; /* Rounded buttons */
+      margin: 0 5px; /* Space between buttons */
+      background-color: #00c6ff; /* Default/start color */
+      overflow: hidden; /* Hide overflow from animations if any */
+      position: relative; /* For pseudo-elements or more complex effects */
+
+      /* Continuous color cycling animation */
+      animation: colorCycle 10s infinite linear, pulseShadow 3s infinite alternate; /* Slower color cycle, add shadow pulse */
+      transition: transform 0.3s ease, box-shadow 0.3s ease; /* For hover effects */
+    }
+
+    .nav-button:hover {
+      transform: translateY(-5px) scale(1.05); /* Lift and grow on hover */
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25); /* Stronger shadow on hover */
+    }
+
+    .nav-button-icon {
+        font-size: 26px; /* Larger icon */
+        margin-bottom: 4px;
+        display: block;
+        color: white; /* Ensure icon also stays white */
+    }
+
+    /* Overlay for when side menu is active */
+    .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6); /* Darker overlay */
+        z-index: 1050;
+        display: none;
+        opacity: 0; /* For fade in/out */
+        transition: opacity 0.3s ease;
+    }
+    .overlay.active {
+        display: block;
+        opacity: 1;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 600px) {
+        .header {
+            padding: 10px 15px;
+        }
+        .logo-container img {
+            height: 35px;
+        }
+        .welcome-section {
+            font-size: 14px;
+        }
+        .user-profile-pic {
+            width: 35px;
+            height: 35px;
+            font-size: 16px;
+        }
+        .nav-button {
+            font-size: 12px;
+            padding: 8px 0;
+            margin: 0 3px;
+        }
+        .nav-button-icon {
+            font-size: 22px;
+        }
+        .side-menu {
+            width: 250px;
+            left: -260px;
+        }
+        .main-content {
+            padding: 15px;
+        }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="side-menu" id="sideMenu">
+    <div class="side-menu-header">
+        <span class="material-icons close-btn" id="closeMenu">close</span> BizWave Menu
+    </div>
+    <ul>
+      <li><a href="profile.html" id="profileSettingsLink"><span class="material-icons">account_circle</span> Profile Settings</a></li>
+      <li><a href="privacy.html" id="privacyPoliciesLink"><span class="material-icons">security</span> Privacy and Policies</a></li>
+      <li><a href="help.html" id="helpLink"><span class="material-icons">help_outline</span> Help</a></li>
+      <li><a href="contact.html" id="contactUsLink"><span class="material-icons">contact_support</span> Contact Us</a></li>
+      <li><a href="community.html" id="communityLink"><span class="material-icons">people_alt</span> Community</a></li>
+      <li><a href="our_service.html" id="ourServiceLink"><span class="material-icons">business_center</span> Our Service</a></li>
+      <li><a href="#" id="logoutLink"><span class="material-icons">logout</span> Logout</a></li>
+    </ul>
+  </aside>
+
+  <header class="header">
+    <div class="header-left">
+      <div class="menu-icon material-icons" id="menuIcon">menu</div> <div class="logo-container">
+        <img src="logo.png" alt="BizWave Network Logo">
+      </div>
+    </div>
+    <div class="welcome-section">
+      Welcome, <span id="userName">User</span>!
+    </div>
+    <div class="header-right">
+      <div class="user-profile-pic" id="userProfilePic">
+        <span>U</span> 
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="content-card">
+        <h1>Your BizWave Dashboard</h1>
+        <p>This is your personalized space where opportunities flow like waves!</p>
+    </div>
+
+    <section id="dynamicContentFeed">
+        <div class="content-card">
+            <h2>Latest from BizWave Blogs</h2>
+            <p>Engaging posts, service announcements, and promotions will appear here.</p>
+            <div style="height: 250px; background: #e9e9e9; border-radius: 8px; margin-top: 15px; display: flex; align-items: center; justify-content: center; color: #666; font-style: italic;">
+                Blog Posts Feed Placeholder (Phase 2)
+            </div>
+        </div>
+
+        <div class="content-card">
+            <h2>Featured Jobs & Pinned Content</h2>
+            <p>Discover new job opportunities and important pinned announcements.</p>
+            <div style="height: 150px; background: #e9e9e9; border-radius: 8px; margin-top: 15px; display: flex; align-items: center; justify-content: center; color: #666; font-style: italic;">
+                Jobs & Pinned Content Placeholder (Phase 2)
+            </div>
+        </div>
+
+        <div class="content-card">
+            <h2>BizWave Advertisements</h2>
+            <p>Relevant ads tailored to your interests will be displayed here.</p>
+            <div style="height: 120px; background: #e9e9e9; border-radius: 8px; margin-top: 15px; display: flex; align-items: center; justify-content: center; color: #666; font-style: italic;">
+                Custom Ads Placeholder (Phase 2)
+            </div>
+        </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="blogs.html" class="nav-button" id="blogsBtn">
+        <span class="nav-button-icon material-icons">article</span>
+        Blogs
+    </a>
+    <a href="page.html" class="nav-button" id="pagesBtn">
+        <span class="nav-button-icon material-icons">web</span>
+        Pages
+    </a>
+    <a href="jobs.html" class="nav-button" id="jobsBtn">
+        <span class="nav-button-icon material-icons">work</span>
+        Jobs
+    </a>
+    <a href="advertisement.html" class="nav-button" id="adsBtn">
+        <span class="nav-button-icon material-icons">campaign</span>
+        Ads
+    </a>
+    <a href="more.html" class="nav-button" id="moreBtn">
+        <span class="nav-button-icon material-icons">more_horiz</span>
+        More
+    </a>
+  </nav>
+
+<script type="module">
+  import {
+    auth,
+    onAuthStateChanged,
+    signOut
+  } from './firebase_init.js';
+
+  const userNameSpan = document.getElementById('userName');
+  const userProfilePicDiv = document.getElementById('userProfilePic');
+  const menuIcon = document.getElementById('menuIcon');
+  const sideMenu = document.getElementById('sideMenu');
+  const closeMenuBtn = document.getElementById('closeMenu');
+  const overlay = document.getElementById('overlay');
+  const logoutLink = document.getElementById('logoutLink');
+
+  // --- Auth State Check ---
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      const name = user.displayName || user.email || 'User';
+      userNameSpan.textContent = name;
+
+      if (user.photoURL) {
+        userProfilePicDiv.innerHTML = `<img src="${user.photoURL}" alt="User Profile">`;
+      } else {
+        userProfilePicDiv.innerHTML = `<span>${name.charAt(0).toUpperCase()}</span>`;
+      }
+    } else {
+      console.log("No user logged in. Redirecting...");
+      window.location.href = 'login.html';
+    }
+  });
+
+  // --- Menu Logic ---
+  menuIcon.addEventListener('click', () => {
+    sideMenu.classList.add('active');
+    overlay.classList.add('active');
+  });
+
+  closeMenuBtn.addEventListener('click', () => {
+    sideMenu.classList.remove('active');
+    overlay.classList.remove('active');
+  });
+
+  overlay.addEventListener('click', () => {
+    sideMenu.classList.remove('active');
+    overlay.classList.remove('active');
+  });
+
+  // --- Logout ---
+  logoutLink.addEventListener('click', async (e) => {
+    e.preventDefault();
+    try {
+      await signOut(auth);
+      console.log("User signed out");
+    } catch (error) {
+      console.error("Error signing out:", error);
+      alert("Error signing out. Please try again.");
+    }
+  });
+</script>
+</body>
+</html>
